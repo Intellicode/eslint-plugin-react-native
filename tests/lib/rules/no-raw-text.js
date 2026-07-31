@@ -148,6 +148,34 @@ const tests = {
       }],
     },
     {
+      // A template literal with no interpolations used to throw:
+      // `Cannot read properties of undefined (reading 'name')`
+      code: `
+        export default class MyComponent extends Component {
+          render() {
+            return (<View>{\`some text\`}</View>);
+          }
+        }
+      `,
+      errors: [{
+        message: 'Raw text (some text) cannot be used outside of a <Text> tag',
+      }],
+    },
+    {
+      // A non-Identifier interpolation has no `.name`, so this used to report
+      // `Raw text (TemplateLiteral: undefined)`.
+      code: `
+        export default class MyComponent extends Component {
+          render() {
+            return (<View>{\`\${this.props.text}\`}</View>);
+          }
+        }
+      `,
+      errors: [{
+        message: 'Raw text (TemplateLiteral: this.props.text) cannot be used outside of a <Text> tag',
+      }],
+    },
+    {
       code: `
         export default class MyComponent extends Component {
           render() {
